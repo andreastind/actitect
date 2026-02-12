@@ -326,7 +326,7 @@ class DataLoader:
         # choose only relevant rows according to binary_mapping, will drop all other rows
         orig_counts = meta_df['diagnosis'].value_counts().to_dict()
         if self.verbose:
-            logger.info(f"Original diagnoses (pre‐filter): {orig_counts}")
+            logger.info(f"Original diagnoses (pre-filter): {orig_counts}")
         keep_mask = meta_df['diagnosis'].isin(self.binary_mapping.keys())
         dropped_diags = meta_df.loc[~keep_mask, 'diagnosis'].value_counts().to_dict()
         if self.verbose:
@@ -594,7 +594,7 @@ class DataLoader:
                 patient_dir = self.data_dirs[0]
 
             _feature_dir_path = (patient_dir / f"{_id}/{self.feature_dir}" if _record_id in [None, 'None']
-                                 else patient_dir / f"{_id}" / f"{_id}_{_record_id}/{self.feature_dir}")
+                                 else patient_dir / f"{_id}" / f"{_record_id}/{self.feature_dir}")
             _global_feat_paths = sorted(list(_feature_dir_path.glob('*global*.csv')))
 
             if len(_global_feat_paths) != 1:

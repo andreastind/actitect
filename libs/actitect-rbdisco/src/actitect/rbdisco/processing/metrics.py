@@ -68,12 +68,34 @@ def calc_evaluation_metrics(
         if not np.all(np.isin(unique_preds, [0, 1])):
             raise ValueError("'y_pred' must contain only binary values 0 and 1.")
 
+    # rank-based metrics require both classes present and non-degenerate probabilities
+    n_classes = len(np.unique(y_true))
+    if n_classes < 2:
+        logger.warning("Only one class present in y_true – rank-based metrics (roc_auc, average_precision) "
+                       "are undefined and will be set to NaN.")
+
+    def _safe_average_precision(yt, yp):
+        if len(np.unique(yt)) < 2:
+            return float('nan')
+        try:
+            return sklm.average_precision_score(yt, yp)
+        except (ValueError, IndexError):
+            return float('nan')
+
+    def _safe_roc_auc(yt, yp):
+        if len(np.unique(yt)) < 2:
+            return float('nan')
+        try:
+            return sklm.roc_auc_score(yt, yp)
+        except (ValueError, IndexError):
+            return float('nan')
+
     metrics = {'accuracy': sklm.accuracy_score(y_true, y_pred),
-               'precision': sklm.precision_score(y_true, y_pred),
-               'recall': sklm.recall_score(y_true, y_pred),
-               'f1': sklm.f1_score(y_true, y_pred),
-               'average_precision': sklm.average_precision_score(y_true, y_prob),
-               'roc_auc': sklm.roc_auc_score(y_true, y_prob),
+               'precision': sklm.precision_score(y_true, y_pred, zero_division=0.0),
+               'recall': sklm.recall_score(y_true, y_pred, zero_division=0.0),
+               'f1': sklm.f1_score(y_true, y_pred, zero_division=0.0),
+               'average_precision': _safe_average_precision(y_true, y_prob),
+               'roc_auc': _safe_roc_auc(y_true, y_prob),
                'balanced_accuracy': sklm.balanced_accuracy_score(y_true, y_pred)}
     # 'cohen_kappa': sklm.cohen_kappa_score(y_true, y_pred),
     # 'matthews_corr': sklm.matthews_corrcoef(y_true, y_pred)
@@ -104,11 +126,11 @@ def calc_evaluation_metrics(
 
         try:
             boot_vals['accuracy'][b] = sklm.accuracy_score(yt, yb)
-            boot_vals['precision'][b] = sklm.precision_score(yt, yb)
-            boot_vals['recall'][b] = sklm.recall_score(yt, yb)
-            boot_vals['f1'][b] = sklm.f1_score(yt, yb)
-            boot_vals['average_precision'][b] = sklm.average_precision_score(yt, yp)
-            boot_vals['roc_auc'][b] = sklm.roc_auc_score(yt, yp)
+            boot_vals['precision'][b] = sklm.precision_score(yt, yb, zero_division=0.0)
+            boot_vals['recall'][b] = sklm.recall_score(yt, yb, zero_division=0.0)
+            boot_vals['f1'][b] = sklm.f1_score(yt, yb, zero_division=0.0)
+            boot_vals['average_precision'][b] = _safe_average_precision(yt, yp)
+            boot_vals['roc_auc'][b] = _safe_roc_auc(yt, yp)
             boot_vals['balanced_accuracy'][b] = sklm.balanced_accuracy_score(yt, yb)
         except ValueError:
             # Handle cases like division by zero (e.g. precision when no positive predictions)

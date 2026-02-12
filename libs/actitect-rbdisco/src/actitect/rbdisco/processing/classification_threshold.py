@@ -321,6 +321,13 @@ def eval_roc_and_pr_curves(y_true, y_prob, lvl: str, mode: str, eval_params: dic
     assert mode in ['eval', 'find_thresholds'], f"'mode' must be 'eval' or 'find_thresholds' not '{mode}'."
     opt_thresholds = [ClassThreshold(name=f'{lvl}_default', value=.5)] if mode == 'find_thresholds' else None
 
+    # guard: ROC / PR curves require both classes in y_true
+    n_classes = len(np.unique(y_true))
+    if n_classes < 2:
+        logger.warning(
+            f"[{lvl}] ROC/PR curves require both classes in y_true but only {n_classes} class(es) found. Skipping.")
+        return opt_thresholds
+
     # ROC
     _fpr, _tpr, _thresholds_roc = metrics.roc_curve(y_true, y_prob)
     _opt_threshold_roc = get_operating_point(curve_x=_fpr, curve_y=_tpr, thresholds=_thresholds_roc, mode='roc')
