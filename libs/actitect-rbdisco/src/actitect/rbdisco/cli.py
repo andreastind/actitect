@@ -51,7 +51,7 @@ def _run_setup():
                             help="If set, write results exactly to this directory (no auto-generated timestamp).")
 
         parser.add_argument('-m', '--meta_file', type=str, metavar='FILE',
-                            default='./data/raw/meta/metadata.csv',  # rel. to root dir
+                            default='./data/meta/metadata.csv',  # rel. to root dir
                             help="meta data file path (rel. to root) that contains list of patients."
                                  " Has to contain the class labels except for execution in 'predict' mode. ")
 
